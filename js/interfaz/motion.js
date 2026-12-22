@@ -25,26 +25,55 @@
     }
   });
 
-  // Entrada de página: solo al cambiar de sección o categoría, no al abrir una ficha ni al filtrar.
-  let shownPage, enterTimer;
+  // Al sumar o quitar una pieza, el contador del carrito lo acusa.
+  window.addEventListener('fenixa-build-changed', () => requestAnimationFrame(() => play(document.getElementById('topbarCartCount'), 'fx-pulse')));
+
+  // Página nueva: entra entera. No se repite al filtrar ni al cerrar una ficha.
+  let shownPage;
   function enterPage() {
     const hash = location.hash.slice(1), page = hash.startsWith('build/') ? 'builds' : hash.replace(/^(ayuda|mi-pc)[-/].*/, '$1');
     if (page === shownPage) return;
+    const first = shownPage === undefined;
     shownPage = page;
-    document.querySelector('.page-enter')?.classList.remove('page-enter');
-    clearTimeout(enterTimer);
-    if (reduced.matches) return;
     const section = document.querySelector('.content > section:not([hidden])');
-    if (!section) return;
-    for (const items of [section.querySelectorAll('.cmp-tile'), section.querySelectorAll('article'), section.querySelectorAll('.help-group')]) {
-      items.forEach((item, i) => item.style.setProperty('--i', Math.min(i, 9)));
-    }
+    if (first || reduced.matches || !section) return;
     section.classList.add('page-enter');
-    enterTimer = setTimeout(() => section.classList.remove('page-enter'), 1000);
+    setTimeout(() => section.classList.remove('page-enter'), 500);
   }
-  // motion.js carga antes que la navegación: se espera a que la sección nueva ya esté visible.
-  window.addEventListener('hashchange', () => requestAnimationFrame(enterPage));
-  window.addEventListener('DOMContentLoaded', enterPage);
+
+  // Segmentos: el pulgar se coloca bajo el botón activo.
+  function placeThumb(group) {
+    const active = group.querySelector('[aria-pressed="true"]');
+    if (!active?.offsetWidth) return;
+    group.style.setProperty('--seg-x', `${active.offsetLeft}px`);
+    group.style.setProperty('--seg-y', `${active.offsetTop}px`);
+    group.style.setProperty('--seg-w', `${active.offsetWidth}px`);
+    group.style.setProperty('--seg-h', `${active.offsetHeight}px`);
+    requestAnimationFrame(() => group.classList.add('is-ready'));
+  }
+
+  // Deslizadores: tramo recorrido en morado.
+  function paintRange(range) {
+    const min = Number(range.min) || 0, max = Number(range.max) || 100;
+    range.style.setProperty('--fill', `${max > min ? (range.value - min) / (max - min) * 100 : 0}%`);
+  }
+  const paintRanges = () => document.querySelectorAll('.content input[type="range"]').forEach(paintRange);
+  document.addEventListener('input', event => { if (event.target.matches?.('input[type="range"]')) paintRange(event.target); }, true);
+
+  window.addEventListener('hashchange', () => requestAnimationFrame(() => { enterPage(); paintRanges(); }));
+  window.addEventListener('fenixa-build-changed', () => requestAnimationFrame(paintRanges));
+  window.addEventListener('DOMContentLoaded', () => {
+    enterPage(); paintRanges();
+    document.querySelectorAll('.build-use-filters').forEach(group => {
+      new MutationObserver(() => placeThumb(group)).observe(group, { subtree: true, attributeFilter: ['aria-pressed'] });
+      new ResizeObserver(() => placeThumb(group)).observe(group);
+    });
+    // Mi build y Armar mi PC vuelven a dibujar sus deslizadores.
+    for (const id of ['mi-build', 'startBuild']) {
+      const root = document.getElementById(id);
+      if (root) new MutationObserver(paintRanges).observe(root, { subtree: true, childList: true, attributeFilter: ['max', 'value'] });
+    }
+  });
 
   window.FENIXA_MOTION = {
     prepareScrollLock,

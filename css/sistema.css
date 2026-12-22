@@ -1,161 +1,255 @@
-/* FENIXA · Acabado visual
-   Solo color, contraste, bordes y legibilidad. La distribución de cada página (orden, columnas, menú y
-   bloques) la deciden las hojas anteriores, en @layer previo (ver <head>): no se cambia desde aquí.
+/* FENIXA · Acabado visual, con el lenguaje de iOS
+   Solo aspecto. La distribución de cada página (orden, columnas, menú y bloques) la deciden las hojas
+   anteriores, en @layer previo (ver <head>): no se cambia desde aquí.
 
-   Reglas
-   1. Fondos oscuros y lisos: sin degradados ni resplandor detrás de las fotos.
-   2. El morado significa acción o selección. Los precios van en tinta.
-   3. El relleno morado es de la acción principal de la página; en cuadrículas la acción es suave. */
+   1. Fondo negro y superficies agrupadas (#1c1c1e, #2c2c2e), como iOS en modo oscuro.
+   2. Esquinas amplias y continuas en tarjetas; cápsulas en botones; círculos al seleccionar.
+   3. El producto manda: foto grande sobre la tarjeta lisa.
+   4. Morado vivo para actuar y elegir. Títulos y precios en blanco.
+   5. El movimiento usa resorte: cede al tocar y vuelve. */
 
 /* ---------- Tokens ---------- */
 body, body:not(.light) {
-  --bg: #0f0e12; --bg-soft: #0b0a0d; --surface: #17161b; --surface-2: #201e26; --surface-3: #2a2832;
-  --stroke: #322f3b; --stroke-soft: #242229;
-  --text: #f4f2f8; --muted: #aba6b8; --muted-2: #928da1;
-  --purple: #b79bff; --purple-strong: #7a48e6; --purple-hover: #8a5bf0;
-  --purple-soft: rgb(151 112 255 / .16); --purple-faint: rgb(151 112 255 / .08);
-  --green: #7fdcb0; --amber: #f0c27b; --red: #ff95a1;
-  --stage: #0b0a0d;
+  --bg: #000; --bg-soft: #000; --surface: #1c1c1e; --surface-2: #2c2c2e; --surface-3: #3a3a3c;
+  --stroke: #48484a; --stroke-soft: #2f2f32;
+  --text: #fff; --muted: #a8a8ae; --muted-2: #98989f;
+  --brand: #7d45f2; --brand-hover: #8f5cff; --brand-line: #a27bff;
+  --purple: #b596ff; --purple-strong: var(--brand); --purple-hover: var(--brand-hover);
+  --purple-soft: rgb(141 92 255 / .24); --purple-faint: rgb(141 92 255 / .12);
+  --green: #30d158; --amber: #ffb340; --red: #ff6f67;
+  --stage: #2c2c2e; --bar: rgb(0 0 0 / .72); --thumb: #636366;
+  --card-shadow: none;
 }
 body.light {
-  --bg: #f6f5f9; --bg-soft: #ffffff; --surface: #ffffff; --surface-2: #efedf4; --surface-3: #e4e0ec;
-  --stroke: #d6d1e0; --stroke-soft: #e5e1ec;
-  --text: #1b1822; --muted: #5f596c; --muted-2: #6f687d;
-  --purple: #6233c9; --purple-strong: #6a38d6; --purple-hover: #5a2cc0;
-  --purple-soft: rgb(106 56 214 / .11); --purple-faint: rgb(106 56 214 / .06);
-  --green: #14704c; --amber: #8a5207; --red: #ad3450;
-  --stage: #f1eff5;
+  --bg: #f2f2f7; --bg-soft: #f2f2f7; --surface: #fff; --surface-2: #eeeef3; --surface-3: #e3e3e9;
+  --stroke: #c9c9cf; --stroke-soft: #e4e4ea;
+  --text: #000; --muted: #636368; --muted-2: #69696f;
+  --brand: #6d35e2; --brand-hover: #5c25cf; --brand-line: #6d35e2;
+  --purple: #6428dc; --purple-strong: var(--brand); --purple-hover: var(--brand-hover);
+  --purple-soft: rgb(109 53 226 / .12); --purple-faint: rgb(109 53 226 / .06);
+  --green: #17692e; --amber: #8f5000; --red: #c9201a;
+  --stage: #f2f2f7; --bar: rgb(242 242 247 / .78); --thumb: #fff;
+  --card-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 6px 20px rgb(0 0 0 / .045);
 }
-body { background: var(--bg); color: var(--text); }
-h1, h2, h3 { text-wrap: balance; }
+body {
+  --r-card: 24px; --r-panel: 24px; --r-inner: 16px; --r-control: 12px;
+  --ease: cubic-bezier(.32, .72, 0, 1);
+  --spring: linear(0, .009, .035 2.1%, .141 4.4%, .723 12.9%, .938 16.7%, 1.017 19.4%, 1.067 23%, 1.079 26.5%, 1.069 30.2%, 1.018 41.8%, .996 52.8%, .993 61%, 1);
+  background: var(--bg); color: var(--text);
+}
+body, body :is(button, input, select, textarea) { font-family: -apple-system, BlinkMacSystemFont, Geist, "Segoe UI Variable Text", system-ui, sans-serif; }
+body :is(h1, h2) { font-weight: 700; letter-spacing: -.026em; text-wrap: balance; }
+body h3 { letter-spacing: -.014em; }
+body .content > .section > .section-heading:not(.cmp-bar) :is(h1, h2), body #startBuild .start-heading h1 { font-size: clamp(32px, 3vw, 40px); line-height: 1.1; }
+body :is(#componentes, #builds, #laptops) .cmp-bar h2 { font-size: 24px; line-height: 1.2; }
+body :is(.market-price, .my-build-buy-price, .planner-rows, .planner-total, .cart-line, .cart-total, .product-sheet-table, .store-quote-list, .catalog-count) { font-variant-numeric: tabular-nums; }
+body :is(.eyebrow, .market-category, .av-eyebrow, .assembly-step-count, .assembly-tip > span) { color: var(--muted); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+body #startBuild .start-heading .eyebrow { display: none; }
 
-/* ---------- Botones: tres niveles, una sola forma ----------
-   Principal (relleno), secundario (superficie) y suave (tinte morado, en cuadrículas). */
-body { --r-control: 10px; --ease: cubic-bezier(.2, .7, .2, 1); --spring: cubic-bezier(.3, 1.5, .5, 1); --lift: inset 0 1px 0 rgb(255 255 255 / .07); }
-body.light { --lift: 0 1px 2px rgb(40 25 80 / .07); }
-body :is(.primary-button, .secondary-button, .icon-button, .sidebar-toggle, .nav-link, .section-link, .fx-page, .av-tool, .cmp-more > summary, .build-use-filters button, .catalog-card-actions button, .planner-level, .help-topics a, .my-build-compare, .my-build-remove, .my-build-clear) {
-  transition: background-color .16s, border-color .16s, color .16s, box-shadow .2s, transform .18s var(--ease), opacity .16s;
-}
-body :is(.primary-button, .secondary-button, .catalog-card-actions button, .fx-page, .av-tool, .cmp-more > summary) { border-radius: var(--r-control); font-weight: 600; letter-spacing: -.005em; }
-body .primary-button { border-color: transparent; background: var(--purple-strong); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .18); }
-body :is(.secondary-button, .av-tool, .fx-page:not([aria-current]), .cmp-more > summary) { border-color: var(--stroke); background: var(--surface-2); color: var(--text); box-shadow: var(--lift); }
-body :is(.primary-button, .secondary-button, .fx-page, .icon-button, .sidebar-toggle, .catalog-card-actions button, .cmp-more > summary):active:not(:disabled) { transform: scale(.96); transition-duration: .06s; }
-body :is(.primary-button, .secondary-button, .fx-page):disabled { opacity: .42; box-shadow: none; cursor: not-allowed; }
-body :is(.my-build-remove, .my-build-clear, .my-build-compare, .cart-line-remove) { font-size: 13px; font-weight: 500; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
-body .my-build-remove { color: var(--muted); }
+/* ---------- Botones: cápsulas ---------- */
+body :is(.primary-button, .secondary-button, .av-tool, .fx-page, .cmp-more > summary, .catalog-card-actions button) { border-radius: 999px; font-weight: 600; letter-spacing: -.01em; box-shadow: none; }
+body .primary-button { border-color: transparent; background: var(--brand); color: #fff; }
+body :is(.secondary-button, .av-tool, .fx-page:not([aria-current]), .cmp-more > summary) { border-color: transparent; background: var(--surface-2); color: var(--text); }
+/* Sobre una tarjeta, la cápsula gris sube un tono para no perderse. */
+body :is(.saved-builds, .build-studio-summary, .store-combination, .my-build-row, .planner-controls, .profile-panel, .assembly-card, .assembly-step-panel, .cart-total, .my-build-to-cart, dialog) .secondary-button { background: var(--surface-2); }
+/* En claro, sobre el fondo gris de la página, la cápsula es blanca. */
+body.light .content :is(.cmp-bar, .section-heading, .fx-pagination, .pagination) :is(.secondary-button, .fx-page:not([aria-current]), .cmp-more > summary), body.light .content .fx-page:not([aria-current]) { background: var(--surface); box-shadow: var(--card-shadow); }
+body .fx-page { min-width: 40px; padding: 0; }
+body :is(.primary-button, .secondary-button, .fx-page):disabled { opacity: .35; cursor: not-allowed; }
+body .icon-button, body .sidebar-toggle { border-color: transparent; border-radius: 50%; background: transparent; }
+body .icon-button svg { width: 22px; height: 22px; }
+body :is(.my-build-remove, .my-build-clear, .cart-line-remove) { color: var(--red); font-size: 14px; font-weight: 500; text-decoration: none; }
+body :is(.section-link, .my-build-compare, .source-link, .store-quote-link) { color: var(--purple); font-weight: 500; text-decoration: none; }
 @media (hover: hover) and (pointer: fine) {
-  body .primary-button:hover:not(:disabled) { background: var(--purple-hover); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .24), 0 8px 22px -10px var(--purple-strong); }
-  body :is(.secondary-button, .av-tool, .fx-page:not([aria-current]), .cmp-more > summary):hover:not(:disabled) { background: var(--surface-3); border-color: var(--muted-2); color: var(--text); }
-  body :is(.my-build-remove, .cart-line-remove):hover { color: var(--red); }
+  body .primary-button:hover:not(:disabled) { background: var(--brand-hover); color: #fff; box-shadow: none; }
+  body :is(.secondary-button, .av-tool, .fx-page:not([aria-current]), .cmp-more > summary):hover:not(:disabled) { border-color: transparent; background: var(--surface-3); color: var(--text); }
+  body :is(.icon-button, .sidebar-toggle):hover { background: var(--surface-2); }
+  body :is(.section-link, .my-build-compare, .source-link, .store-quote-link, .my-build-remove, .my-build-clear, .cart-line-remove):hover { text-decoration: underline; text-underline-offset: 4px; }
 }
-:is(a, button, input, select, summary, [tabindex="0"]):focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+:is(a, button, input, select, summary, [tabindex="0"]):focus-visible { outline: 3px solid var(--brand-line); outline-offset: 2px; }
 /* Títulos que reciben foco por programa al cambiar de página: el lector los anuncia, sin recuadro. */
 :is(h1, h2, h3, legend)[tabindex="-1"]:is(:focus, :focus-visible) { outline: none; box-shadow: none; }
 
-/* ---------- Campos y filtros ---------- */
-body .content :is(input[type="search"], input[type="number"], input[type="text"], select) { border-color: var(--stroke); border-radius: var(--r-control); background-color: var(--surface); color: var(--text); transition: border-color .16s, background-color .16s, box-shadow .16s; }
-body .content :is(input[type="search"], input[type="number"], input[type="text"], select):hover { border-color: var(--muted-2); }
-body .content :is(input[type="search"], input[type="number"], input[type="text"], select):focus { border-color: var(--purple); outline: none; box-shadow: 0 0 0 3px var(--purple-soft); }
-body .content select { appearance: none; padding-right: 34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23928da1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
-body .build-use-filters { padding: 3px; border-color: var(--stroke); border-radius: var(--r-control); background: var(--surface); }
-body .build-use-filters button { height: 32px; min-height: 32px; border-radius: 7px; color: var(--muted); font-size: 13px; font-weight: 550; }
-body .build-use-filters button[aria-pressed="true"] { background: var(--purple-soft); color: var(--text); }
-body :is(#marketGrid, #laptopGrid) .compare-trigger::before { border-radius: 5px; transition: background-color .16s, border-color .16s; }
-body input[type="range"] { accent-color: var(--purple); }
+/* ---------- Campos, segmentos, casillas y deslizadores ---------- */
+body .content :is(input[type="search"], input[type="number"], input[type="text"], select), body dialog :is(input[type="search"], input[type="number"], input[type="text"], select) { border-color: transparent; border-radius: var(--r-control); background-color: var(--surface); color: var(--text); box-shadow: none; }
+body :is(.profile-panel, .my-build-row, dialog) :is(input[type="search"], input[type="number"], input[type="text"], select) { background-color: var(--surface-2); }
+body .content :is(input[type="search"], input[type="number"], input[type="text"], select):focus { border-color: var(--brand-line); outline: none; box-shadow: 0 0 0 3px var(--purple-soft); }
+body .content :is(input, textarea)::placeholder { color: var(--muted-2); }
+body .cmp-search > input[type="search"] { padding-left: 38px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%2398989f' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7.5' cy='7.5' r='5.2'/%3E%3Cpath d='m11.5 11.5 4 4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 12px center; }
+body .content select { appearance: none; padding-right: 34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='16' fill='none' stroke='%2398989f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 6 3-3 3 3M3 10l3 3 3-3'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+
+/* Segmento con pulgar deslizante; motion.js mide el botón activo y rellena --seg-*. */
+body :is(#builds, #laptops) .build-use-filters { position: relative; padding: 2px; border: 0; box-shadow: none; border-radius: var(--r-control); background: var(--surface); }
+body :is(#builds, #laptops) .build-use-filters::before { content: ""; position: absolute; top: 0; left: 0; width: var(--seg-w, 0); height: var(--seg-h, 0); transform: translate(var(--seg-x, 0), var(--seg-y, 0)); border-radius: 10px; background: var(--thumb); box-shadow: 0 3px 8px rgb(0 0 0 / .16); }
+body :is(#builds, #laptops) .build-use-filters button { position: relative; border: 0; border-radius: 10px; background: none; color: var(--text); font-size: 13.5px; font-weight: 500; }
+body :is(#builds, #laptops) .build-use-filters button[aria-pressed="true"] { background: none; color: var(--text); font-weight: 600; }
+
+body.light :is(#builds, #laptops) .build-use-filters { background: var(--surface-3); }
+
+body :is(#marketGrid, #laptopGrid) .compare-trigger::before, body #productSheet .compare-trigger::before { width: 20px; height: 20px; border: 1.5px solid var(--muted-2); border-radius: 50%; background: transparent; }
+body :is(#marketGrid, #laptopGrid) .compare-trigger[aria-pressed="true"]::before { border-color: var(--brand); background: var(--brand); color: #fff; }
+body .content input[type="checkbox"], body dialog input[type="checkbox"] { flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; appearance: none; border: 1.5px solid var(--muted-2); border-radius: 50%; background: transparent center / 14px no-repeat; }
+body .content input[type="checkbox"]:checked, body dialog input[type="checkbox"]:checked { border-color: var(--brand); background-color: var(--brand); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 7.3 2.7 2.7L11 4.5'/%3E%3C/svg%3E"); }
+
+body .content input[type="range"] { appearance: none; height: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; }
+body .content input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--brand) var(--fill, 0%), var(--surface-3) var(--fill, 0%)); }
+body .content input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--surface-3); }
+body .content input[type="range"]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--brand); }
+body .content input[type="range"]::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -11px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 .5px rgb(0 0 0 / .08), 0 3px 10px rgb(0 0 0 / .3); }
+body .content input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 3px 10px rgb(0 0 0 / .3); }
 
 /* ---------- Menú y cabecera ---------- */
-body .sidebar { background: var(--bg-soft); border-color: var(--stroke-soft); }
-body .sidebar .nav-link { color: var(--muted); }
-body .sidebar .nav-link svg { color: currentColor; stroke: currentColor; }
+body .topbar { border-color: var(--stroke-soft); background: var(--bar); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); }
+body .topbar .icon-button svg { color: var(--text); stroke: currentColor; }
+body .sidebar { border-color: var(--stroke-soft); background: var(--bg-soft); }
+body .sidebar .nav-link { border: 0; border-radius: var(--r-control); background: none; color: var(--text); font-size: 15px; font-weight: 500; letter-spacing: -.01em; }
+body .sidebar .nav-link svg { color: var(--purple); stroke: currentColor; }
 body .sidebar .nav-link .nav-icon-tint { display: none; }
-body .sidebar .nav-link.active { background: var(--purple-soft); color: var(--text); }
-body .sidebar .nav-link.active svg { color: var(--purple); }
-body .topbar { background: var(--bg); border-color: var(--stroke-soft); backdrop-filter: none; }
-body .topbar .icon-button svg { color: var(--muted); stroke: currentColor; }
-@media (hover: hover) and (pointer: fine) {
-  body .sidebar .nav-link:not(.active):hover { background: var(--surface-2); color: var(--text); }
-  body .topbar .icon-button:hover { background: var(--surface-2); }
-  body .topbar .icon-button:hover svg { color: var(--text); }
-}
+body .sidebar .nav-link.active { background: var(--brand); color: #fff; font-weight: 600; }
+body .sidebar .nav-link.active svg { color: #fff; }
+body .topbar-cart-count { background: var(--brand); color: #fff; }
+@media (hover: hover) and (pointer: fine) { body .sidebar .nav-link:not(.active):hover { background: var(--surface); color: var(--text); } }
+@media (max-width: 1023px) { body .sidebar.menu-open { border: 0; border-radius: var(--r-panel); background: var(--surface); } body .sidebar .nav-link:not(.active):hover { background: var(--surface-2); } }
 
 /* ---------- Inicio ---------- */
-body #welcome, body.light #welcome { --hero-bg: var(--bg); --hero-button: var(--purple-strong); }
+body #welcome, body.light #welcome { --hero-bg: var(--bg); --hero-title: var(--text); --hero-copy: var(--muted); --hero-button: var(--brand); --hero-accent: var(--purple); --hero-secondary: var(--surface-2); --hero-border: transparent; }
+body.light #welcome { --hero-secondary: #fff; }
+body.light #welcome .hero-actions a:not(:first-child) { background: #fff; box-shadow: var(--card-shadow); }
+body #welcome h1 { font-weight: 700; letter-spacing: -.035em; }
+body #welcome .hero-actions a { border-radius: 999px; padding-inline: 24px; }
 
-/* ---------- Catálogos ---------- */
-body #componentes .cmp-tile,
-body :is(#marketGrid, #buildGallery, #laptopGrid) > article { border-color: var(--stroke-soft); background: var(--surface); box-shadow: none; }
+/* ---------- Tarjetas ---------- */
+body :is(#componentes, #builds, #laptops) :is(#marketGrid, #buildGallery, #laptopGrid) { --card-photo-height: 156px; }
+body #componentes #catalogo .cmp-tile,
+body :is(#marketGrid, #buildGallery, #laptopGrid) > article,
+body #mi-build .my-build-parts > .my-build-row { border: 1px solid transparent; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--card-shadow); }
+body #mi-build .my-build-parts { gap: 12px; }
+body #componentes #catalogo .cmp-tile strong { font-size: 16px; font-weight: 600; letter-spacing: -.014em; }
+body :is(#marketGrid, #buildGallery, #laptopGrid) > article h3 { font-size: 15.5px; font-weight: 600; letter-spacing: -.014em; }
 body :is(#marketGrid, #buildGallery, #laptopGrid) .catalog-photo { background: none; }
-body :is(#marketGrid, #buildGallery, #laptopGrid) .market-price { color: var(--text); }
-body :is(#marketGrid, #buildGallery, #laptopGrid) .catalog-card-actions > .primary-button { border-color: transparent; background: var(--purple-soft); color: var(--purple); box-shadow: none; }
-body :is(#marketGrid, #buildGallery, #laptopGrid) .catalog-card-actions > :is(.compare-trigger, .secondary-button) { border-color: var(--stroke-soft); background: transparent; color: var(--muted); box-shadow: none; }
-body :is(#marketGrid, #buildGallery, #laptopGrid) .catalog-card-actions > [aria-pressed="true"] { border-color: transparent; background: var(--purple-faint); color: var(--text); }
+body :is(#marketGrid, #buildGallery, #laptopGrid) .market-price { color: var(--text); font-size: 17px; font-weight: 650; letter-spacing: -.018em; }
+body #buildGallery .market-price { font-size: 15.5px; }
+body :is(#marketGrid, #laptopGrid) .catalog-photo { height: var(--card-photo-height); padding: 0; }
+body :is(#marketGrid, #laptopGrid) .catalog-photo .product-image { width: 100%; height: 100%; max-width: 88%; max-height: 100%; padding: 0; object-fit: contain; }
+/* Como «Obtener» en App Store: cápsula gris con texto morado, que se rellena al señalarla. */
+body :is(#marketGrid, #buildGallery, #laptopGrid) .catalog-card-actions > .primary-button { border-color: transparent; background: var(--surface-2); color: var(--purple); font-weight: 650; }
+body :is(#marketGrid, #buildGallery, #laptopGrid) .catalog-card-actions > :is(.compare-trigger, .secondary-button) { border-color: transparent; background: transparent; color: var(--muted); font-weight: 500; }
+body :is(#marketGrid, #buildGallery, #laptopGrid) .catalog-card-actions > [aria-pressed="true"] { color: var(--text); }
 /* Piezas oscuras sobre fondo oscuro: más luz en la foto, no en el fondo. */
-body:not(.light) :is(.cmp-tile, #marketGrid .catalog-photo, .planner-row-frame, .my-build-row) img { filter: brightness(1.22) contrast(1.03); }
+body:not(.light) :is(.cmp-tile, #marketGrid .catalog-photo, .planner-row-frame, .my-build-row) img { filter: brightness(1.25) contrast(1.04); }
 body #mi-build .my-build-row img { width: 64px; height: 64px; }
-body :is(#marketGrid, #laptopGrid) > article:has(.compare-trigger[aria-pressed="true"]) { border-color: var(--purple); }
+body :is(#marketGrid, #laptopGrid) > article:has(.compare-trigger[aria-pressed="true"]) { border-color: var(--brand-line); box-shadow: 0 0 0 1px var(--brand-line); }
 @media (hover: hover) and (pointer: fine) {
-  body #componentes .cmp-tile:hover,
-  body :is(#marketGrid, #buildGallery, #laptopGrid) > article:hover { border-color: var(--stroke); background: var(--surface-2); box-shadow: none; }
-  body :is(#marketGrid, #buildGallery, #laptopGrid) .catalog-card-actions > .primary-button:hover { background: var(--purple-strong); color: #fff; box-shadow: none; }
-  body :is(#marketGrid, #buildGallery, #laptopGrid) .catalog-card-actions > :is(.compare-trigger, .secondary-button):hover { border-color: var(--stroke); background: var(--surface-3); color: var(--text); }
+  body #componentes #catalogo .cmp-tile:hover { background: var(--surface-2); box-shadow: var(--card-shadow); transform: none; }
+  body :is(#marketGrid, #buildGallery, #laptopGrid) > article:hover { border-color: transparent; background: var(--surface); box-shadow: var(--card-shadow); transform: none; }
+  body :is(#marketGrid, #laptopGrid) > article:has(.compare-trigger[aria-pressed="true"]):hover { border-color: var(--brand-line); box-shadow: 0 0 0 1px var(--brand-line); }
+  body :is(#marketGrid, #buildGallery, #laptopGrid) .catalog-card-actions > .primary-button:hover { background: var(--brand); color: #fff; }
+  body :is(#marketGrid, #buildGallery, #laptopGrid) .catalog-card-actions > :is(.compare-trigger, .secondary-button):hover { background: var(--surface-2); color: var(--text); }
 }
 /* Al elegir una pieza para Mi build, el aviso fijo no tapa el título de la categoría. */
 body #componentes:has(#buildReturnBar:not([hidden])) #catalogo { scroll-margin-top: 220px; }
+body .build-return-bar { border: 0; border-radius: var(--r-inner); background: var(--surface-2); }
 
-/* ---------- Paneles ---------- */
+/* ---------- Paneles agrupados ---------- */
 body #startBuild :is(.planner-controls > .start-field, .planner-result),
-body #mi-build :is(.saved-builds, .store-combination, .build-studio-summary, .my-build-row, .my-build-empty, .my-build-to-cart),
+body #mi-build :is(.saved-builds, .store-combination, .build-studio-summary, .my-build-empty, .my-build-to-cart, .build-recommendations),
 body #mi-pc .profile-panel,
 body #ensamblaje :is(.assembly-preview, .assembly-step-panel, .assembly-card),
-body #ayuda .help-group { border-color: var(--stroke-soft); background: var(--surface); box-shadow: none; }
-body #startBuild .planner-total strong, body #mi-build .build-overview-count { color: var(--text); }
-body #startBuild .planner-row-frame { border: 0; background: var(--stage); }
+body #carrito :is(.cart-store, .cart-total),
+body #ayuda .help-group { border: 0; border-radius: var(--r-panel); background: var(--surface); box-shadow: var(--card-shadow); }
+body #carrito .cart-store { overflow: hidden; }
+
+body #startBuild .start-uses label > span, body #startBuild .planner-level { border: 2px solid transparent; border-radius: var(--r-inner); background: var(--surface-2); box-shadow: none; }
+body #startBuild .start-uses input:checked + span, body #startBuild .planner-level[aria-pressed="true"] { border-color: var(--brand-line); background: var(--purple-soft); }
+body #startBuild .start-field legend span { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: 10px; padding: 0; border-radius: 50%; background: var(--brand); color: #fff; font-size: 15px; font-weight: 650; }
+body #startBuild .builder-summary { border: 0; border-radius: var(--r-inner); background: var(--surface); box-shadow: var(--card-shadow); }
+body #startBuild .planner-notes { border: 0; border-radius: var(--r-control); background: var(--surface-2); }
+body #startBuild .planner-total strong { color: var(--text); font-weight: 700; letter-spacing: -.03em; }
+body #startBuild .planner-row-frame { border: 0; border-radius: 12px; background: var(--stage); }
+
+body #mi-build .my-build-buy { border: 0; border-radius: var(--r-inner); background: var(--surface-2); }
+body #mi-build .my-build-buy .my-build-compare { color: var(--purple); }
+body #mi-pc .profile-panel fieldset { border: 0; border-radius: var(--r-inner); background: var(--surface-2); }
+body #mi-pc .profile-panel fieldset :is(label:has(input[type="checkbox"]), select) { border-color: transparent; border-radius: var(--r-control); background-color: var(--surface-3); }
+body #mi-pc .profile-device-options .secondary-button { border-radius: var(--r-inner); font-size: 16px; }
+body #ensamblaje .assembly-viewer { border: 0; border-radius: var(--r-inner); background: var(--bg); }
+body.light #ensamblaje .assembly-viewer { background: var(--surface-2); }
+body #ensamblaje .assembly-tip { border-left: 0; border-radius: var(--r-control); background: var(--surface-2); }
+body #ensamblaje .step-seg-bar { border-radius: 3px; box-shadow: none; }
+
+/* Ayuda: lista agrupada con flecha a la derecha. */
+body #ayuda .help-topics a { border: 0; border-radius: 999px; background: var(--surface); color: var(--text); font-weight: 500; box-shadow: var(--card-shadow); }
+body #ayuda .help-group { padding: 20px 20px 8px; }
+body #ayuda .help-group h3 { font-size: 20px; font-weight: 700; }
+body #ayuda .help-group summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; font-weight: 500; list-style: none; }
+body #ayuda .help-group summary::-webkit-details-marker { display: none; }
+body #ayuda .help-group summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 3px; border: solid var(--muted-2); border-width: 2px 2px 0 0; border-radius: 1px; transform: rotate(45deg); }
+body #ayuda .help-group details[open] > summary::after { transform: rotate(135deg); }
+
+body .fit-tag { padding: 2px 9px; border: 0; border-radius: 999px; font-weight: 600; }
+body .fit-tag--matched { background: color-mix(in srgb, var(--green) 18%, transparent); color: var(--green); }
+body .fit-tag--pending { background: color-mix(in srgb, var(--amber) 18%, transparent); color: var(--amber); }
+body .fit-tag--conflict { background: color-mix(in srgb, var(--red) 18%, transparent); color: var(--red); }
+body #mi-build .build-overview-count { color: var(--text); }
+body .build-overview-progress { height: 8px; border-radius: 4px; }
+body .build-overview-progress::-webkit-progress-value { background: var(--brand); }
+body .build-overview-progress::-moz-progress-bar { background: var(--brand); }
 
 /* ---------- Diálogos y carrito ---------- */
-body dialog[open] { border-color: var(--stroke); }
-body :is(#carrito, .cart-drawer) .cart-line img { background: var(--stage); }
-body :is(.product-sheet-photo, .laptop-detail-dialog figure, .detail-photo, .build-part-photo) { background: var(--stage); }
-body :is(.product-sheet, .laptop-detail-dialog, .build-dialog) :is(.market-price, .laptop-detail-price) { color: var(--text); }
+body dialog:not(#cartDrawer)[open] { border: 0; border-radius: 28px; background: var(--surface); }
+body dialog :is(.build-part, .fit-status, .build-customization, .build-shopping-plan, .store-options, .replace-part, .product-sheet-table, .store-quote-list) { border-color: transparent; border-radius: var(--r-inner); }
+body dialog:not(#cartDrawer) :is(.product-sheet-photo, .detail-photo, .build-part-photo) { border-radius: var(--r-inner); background: var(--stage); }
+body :is(.product-sheet, .laptop-detail-dialog, .build-dialog) :is(.market-price, .laptop-detail-price) { color: var(--text); font-weight: 700; letter-spacing: -.02em; }
+body dialog::backdrop { background: rgb(0 0 0 / .5); backdrop-filter: blur(10px); }
+body #cartDrawer { border: 0; background: var(--bg); }
+body #cartDrawer :is(.cart-store, .cart-total) { border: 0; border-radius: var(--r-panel); background: var(--surface); }
+body :is(#carrito, #cartDrawer) .cart-line img { border-radius: 12px; background: var(--stage); }
+body :is(#compareTray, .comparison-dock) { border-radius: 20px; }
+body .toast { border: 0; border-radius: 999px; background: var(--surface-3); color: var(--text); box-shadow: 0 10px 30px rgb(0 0 0 / .3); }
+body.light .toast { background: #fff; }
 
-/* ---------- Animaciones ----------
-   Entrada breve al cambiar de página (motion.js pone .page-enter) y respuesta al puntero.
-   Con «reducir movimiento» no se ejecuta nada de esto. */
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes enter { from { opacity: 0; translate: 0 14px; } }
-  @keyframes enter-photo { from { scale: .92; } }
-  .page-enter > :not(:has(#marketGrid, #partsGrid, #buildGallery, #laptopGrid)):not(#marketGrid, #buildGallery, #laptopGrid, .build-return-bar) { animation: enter .42s var(--ease) backwards; }
-  .page-enter > :nth-child(2) { animation-delay: .05s; }
-  .page-enter > :nth-child(n + 3) { animation-delay: .1s; }
-  .page-enter :is(.cmp-tile, #marketGrid > article, #buildGallery > article, #laptopGrid > article, .help-group, .my-build-row) { animation: enter .42s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 32ms); }
-  .page-enter :is(.cmp-tile img, .catalog-photo img) { animation: enter-photo .55s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 32ms); }
-  #welcome.page-enter .start-heading > * { animation: enter .6s var(--ease) backwards; }
-  #welcome.page-enter .start-heading > :nth-child(2) { animation-delay: .08s; }
-  #welcome.page-enter .start-heading > :nth-child(n + 3) { animation-delay: .16s; }
-
-  body #componentes .cmp-tile, body :is(#marketGrid, #buildGallery, #laptopGrid) > article { transition: background-color .2s, border-color .2s, transform .28s var(--ease); }
-  :is(.cmp-tile, .catalog-photo) img { transition: transform .4s var(--ease); }
-  .nav-link svg { transition: transform .28s var(--spring), color .16s; }
-  @media (hover: hover) and (pointer: fine) {
-    body #componentes .cmp-tile:hover, body :is(#marketGrid, #buildGallery, #laptopGrid) > article:hover { transform: translateY(-3px); }
-    body :is(.cmp-tile:hover img, #marketGrid > article:hover .catalog-photo img, #laptopGrid > article:hover .catalog-photo img) { transform: scale(1.06); }
-    .nav-link:hover svg { transform: scale(1.12); }
-    #themeToggle:hover svg { transform: rotate(35deg); }
-    .icon-button svg { transition: transform .35s var(--ease); }
-  }
-  body #componentes .cmp-tile:active { transform: scale(.985); transition-duration: .08s; }
-  body :is(#marketGrid, #laptopGrid) .compare-trigger[aria-pressed="true"]::before { animation: check .28s var(--spring); }
-  @keyframes check { from { scale: .6; } }
-
-  /* Desplegables: la altura acompaña a la apertura donde el navegador lo permite. */
-  :root { interpolate-size: allow-keywords; }
-  :is(.help-group, .saved-builds, .store-combination, .planner-notes, .assembly-step-panel) details::details-content,
-  :is(.planner-notes)::details-content { height: 0; opacity: 0; overflow: clip; transition: height .26s var(--ease), opacity .2s, content-visibility .26s allow-discrete; }
-  :is(.help-group, .saved-builds, .store-combination, .planner-notes, .assembly-step-panel) details[open]::details-content,
-  :is(.planner-notes)[open]::details-content { height: auto; opacity: 1; }
+@media (max-width: 767px) {
+  body :is(#componentes, #builds, #laptops) .cmp-bar h2 { font-size: 20px; }
+  body .content .cmp-bar select { padding-left: 12px; padding-right: 26px; background-position: right 8px center; }
+  body dialog:not(#cartDrawer)[open] { border-radius: 28px 28px 0 0; }
 }
 
 /* Nada de texto por debajo de 12 px. */
-body :is(.fit-tag, .assembly-basis, .my-build-range, .topbar-cart-count, .eyebrow, .assembly-step-count, .assembly-tip > span, .step-seg-num),
+body :is(.fit-tag, .assembly-basis, .my-build-range, .topbar-cart-count, .step-seg-num, .av-status),
 body :is(#marketGrid, #buildGallery, #laptopGrid) :is(.estimate-label, .build-cover-label),
 body #mi-build .my-build-row small { font-size: 12px; }
-@media (prefers-contrast: more) { body { --stroke: var(--muted-2); --stroke-soft: var(--stroke); } }
+
+/* Esquina continua de Apple donde el navegador la ofrece. */
+@supports (corner-shape: squircle) {
+  body { --r-card: 40px; --r-panel: 40px; --r-inner: 26px; --r-control: 20px; }
+  body :is(.cmp-tile, #marketGrid > article, #buildGallery > article, #laptopGrid > article, .my-build-row, .start-field, .planner-result, .saved-builds, .store-combination, .build-studio-summary, .my-build-empty, .my-build-to-cart, .build-recommendations, .profile-panel, .profile-panel fieldset, .profile-device-options button, .assembly-preview, .assembly-step-panel, .assembly-card, .assembly-viewer, .cart-store, .cart-total, .help-group, .start-uses span, .planner-level, .builder-summary, .my-build-buy, .nav-link, .build-return-bar, .product-sheet-photo, .detail-photo) { corner-shape: squircle; }
+}
+
+/* ---------- Movimiento ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  body :is(.primary-button, .secondary-button, .icon-button, .sidebar-toggle, .nav-link, .fx-page, .av-tool, .cmp-more > summary, .catalog-card-actions button, .planner-level, .help-topics a, .start-uses span) { transition: background-color .2s, color .2s, border-color .2s, transform .5s var(--spring); }
+  body :is(.primary-button, .secondary-button, .icon-button, .sidebar-toggle, .fx-page, .av-tool, .cmp-more > summary, .catalog-card-actions button, .help-topics a):active:not(:disabled) { transform: scale(.94); transition-duration: .2s, .2s, .2s, .12s; }
+  body :is(.start-uses label:active > span, .planner-level:active, .nav-link:active) { transform: scale(.975); transition-duration: .2s, .2s, .2s, .12s; }
+  body #componentes .cmp-tile, body :is(#marketGrid, #buildGallery, #laptopGrid) > article { transition: background-color .25s, border-color .2s, box-shadow .25s, transform .5s var(--spring); }
+  body #componentes #catalogo .cmp-tile:active { transform: scale(.96); transition-duration: .2s, .2s, .2s, .14s; }
+  :is(.cmp-tile, .catalog-photo) img { transition: transform .7s var(--spring); }
+  @media (hover: hover) and (pointer: fine) {
+    body :is(.cmp-tile:hover img, #marketGrid > article:hover .catalog-photo img, #laptopGrid > article:hover .catalog-photo img) { transform: scale(1.07); }
+  }
+  body .build-use-filters.is-ready::before { transition: transform .45s var(--spring), width .3s var(--ease); }
+  body :is(#marketGrid, #laptopGrid) .compare-trigger[aria-pressed="true"]::before, body input[type="checkbox"]:checked { animation: pop .4s var(--spring); }
+  @keyframes pop { from { scale: .5; } }
+  body #ayuda .help-group summary::after { transition: transform .35s var(--ease); }
+
+  /* Cambio de página: la vista nueva entra entera, como al abrir una pantalla en iOS. */
+  .page-enter { animation: page-in .45s var(--ease); }
+  @keyframes page-in { from { opacity: 0; translate: 0 12px; } }
+
+  :root { interpolate-size: allow-keywords; }
+  :is(.help-group, .saved-builds, .store-combination, .assembly-step-panel) details::details-content,
+  .planner-notes::details-content { height: 0; opacity: 0; overflow: clip; transition: height .35s var(--ease), opacity .25s, content-visibility .35s allow-discrete; }
+  :is(.help-group, .saved-builds, .store-combination, .assembly-step-panel) details[open]::details-content,
+  .planner-notes[open]::details-content { height: auto; opacity: 1; }
+}
+@media (prefers-reduced-transparency: reduce) { body { --bar: var(--bg); } }
+@media (prefers-contrast: more) { body { --stroke-soft: var(--stroke); } }
